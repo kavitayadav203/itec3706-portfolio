@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ project.title }}</h1>
+  <p>{{ project.description }}</p>
+
+  <h2>Evidence</h2>
+  <ul>
+    {% for link in project.evidence_links %}
+    <li><a href="{{ link }}" rel="noopener" target="_blank">{{ link }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <h2>Contributors</h2>
+  {% if contributors %}
+  <ul>
+    {% for c in contributors %}
+    <li><a href="{{ url_for('profile_page', profile_id=c.profile_id) }}">{{ c.name }}</a> — {{ c.role }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No public contributors listed for this project.</p>
+  {% endif %}
+
+  <p><a href="{{ url_for('directory') }}">Back to the directory</a></p>
+</article>
+{% endblock %}

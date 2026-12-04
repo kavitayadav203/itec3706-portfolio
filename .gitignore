@@ -1,0 +1,10 @@
+# SQLite database (holds saved edits, publication state, availability, owner hashes).
+# Never commit the database; deploy it separately or re-seed on the host.
+*.db
+*.db-journal
+# Secrets / local environment
+.env
+# Python
+__pycache__/
+*.pyc
+.venv/

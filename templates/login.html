@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block title %}Owner sign in{% endblock %}
+{% block content %}
+<h1>Owner sign in</h1>
+<p>Owners sign in to manage their own profile. If you don't have an owner account, browse the directory instead.</p>
+<form method="post" action="{{ url_for('login_post') }}">
+  <div class="field">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" required autocomplete="username">
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password">
+  </div>
+  <button type="submit">Sign in</button>
+</form>
+{% endblock %}

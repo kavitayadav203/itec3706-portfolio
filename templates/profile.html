@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}{{ profile.name }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ profile.name }}</h1>
+  <p class="headline">{{ profile.headline }}</p>
+  <p>{{ profile.biography | nl2br }}</p>
+
+  <h2>Skills</h2>
+  <ul>
+    {% for sid in profile.skill_ids %}
+    <li>{{ skills.get(sid, sid) }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Contact</h2>
+  <p><a href="mailto:{{ profile.contact_email }}">{{ profile.contact_email }}</a></p>
+
+  <h2>Availability</h2>
+  <p>{{ {"internship": "Internship", "full-time": "Full-time", "contract": "Contract", "not specified": "Not specified"}.get(profile.availability, "Not specified") }}</p>
+
+  <h2>Projects</h2>
+  {% if projects %}
+  <ul>
+    {% for j in projects %}
+    <li><a href="{{ url_for('project_page', project_id=j.id) }}">{{ j.title }}</a> — {{ j.role }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No shared projects listed for {{ profile.name }} yet.</p>
+  {% endif %}
+
+  <p><a href="{{ url_for('directory') }}">Back to the directory</a></p>
+</article>
+{% endblock %}

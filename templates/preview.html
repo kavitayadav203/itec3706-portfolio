@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}Preview {{ profile.name }}{% endblock %}
+{% block content %}
+<p class="banner">Private preview — only you can see this.
+{% if draft %}Showing your saved draft.{% else %}No draft saved — showing the current saved values.{% endif %}</p>
+
+<article>
+  <h1>{{ profile.name }}</h1>
+  <p class="headline">{{ values.headline }}</p>
+  <p>{{ values.biography | nl2br }}</p>
+
+  <h2>Skills</h2>
+  <ul>
+    {% for sid in values.skill_ids %}
+    <li>{{ skills.get(sid, sid) }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Contact</h2>
+  <p>{{ values.contact_email }}</p>
+
+  <h2>Availability</h2>
+  <p>{{ {"internship": "Internship", "full-time": "Full-time", "contract": "Contract", "not specified": "Not specified"}.get(values.availability, "Not specified") }}</p>
+
+  <p>Status: {% if profile.published %}Published{% else %}Unpublished{% endif %}</p>
+
+  <p><a href="{{ url_for('edit_form', profile_id=profile.id) }}">Edit</a></p>
+  {% if not profile.published %}
+  <form method="post" action="{{ url_for('publish', profile_id=profile.id) }}">
+    <button type="submit">Publish this profile</button>
+  </form>
+  {% endif %}
+  <p><a href="{{ url_for('owner_dashboard') }}">Back to my profile</a></p>
+</article>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "layout.html" %}
+{% block title %}Find the right person{% endblock %}
+{% block content %}
+<h1>Find the right person</h1>
+<p>Browse people by skill, search by name or keyword, and open a profile to see the projects they've worked on.</p>
+
+<form id="filters" method="get" action="{{ url_for('directory') }}">
+  <div class="field">
+    <label for="q">Search</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Try &ldquo;Python&rdquo; or a name">
+  </div>
+  <div class="field">
+    <label for="skill">Skill</label>
+    <select id="skill" name="skill">
+      <option value="">All skills</option>
+      {% for s in skills %}
+      <option value="{{ s.id }}" {% if skill == s.id %}selected{% endif %}>{{ s.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="availability">Availability</label>
+    <select id="availability" name="availability">
+      <option value="">Any availability</option>
+      <option value="internship" {% if availability == "internship" %}selected{% endif %}>Internship</option>
+      <option value="full-time" {% if availability == "full-time" %}selected{% endif %}>Full-time</option>
+      <option value="contract" {% if availability == "contract" %}selected{% endif %}>Contract</option>
+    </select>
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+<p id="directory-status" role="status">
+  {% if failure %}We couldn't load the directory — the data service is unavailable. Please try again.
+  {% elif profiles %}{{ profiles|length }} {{ "person" if profiles|length == 1 else "people" }} listed.
+  {% else %}No matches — try a different search or skill.
+  {% endif %}
+</p>
+
+<div id="results">
+  {% if failure %}
+  <p>We couldn't load the directory — the data service is unavailable. <a href="{{ url_for('directory') }}">Try loading it again</a>.</p>
+  {% elif profiles %}
+  <ul class="cards">
+    {% for p in profiles %}
+    <li>
+      <article class="card">
+        <h2><a href="{{ url_for('profile_page', profile_id=p.id) }}">{{ p.name }}</a></h2>
+        <p>{{ p.headline }}</p>
+        <p>Skills: {% for sid in p.skill_ids %}{{ labels.get(sid, sid) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        <p>Availability: {{ availability_labels.get(p.availability, "Not specified") }}</p>
+        <p><a href="{{ url_for('profile_page', profile_id=p.id) }}">View {{ p.name }}'s profile</a></p>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No matches — try a different search or skill.</p>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('filters');
+  var results = document.getElementById('results');
+  var status = document.getElementById('directory-status');
+  var timer = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+  }
+
+  function render(list) {
+    if (!list.length) {
+      status.textContent = 'No matches — try a different search or skill.';
+      results.innerHTML = '<p>No matches — try a different search or skill.</p>';
+      return;
+    }
+    status.textContent = list.length + (list.length === 1 ? ' person listed.' : ' people listed.');
+    var html = '<ul class="cards">';
+    list.forEach(function (p) {
+      html += '<li><article class="card">'
+        + '<h2><a href="' + esc(p.url) + '">' + esc(p.name) + '</a></h2>'
+        + '<p>' + esc(p.headline) + '</p>'
+        + '<p>Skills: ' + p.skills.map(esc).join(', ') + '</p>'
+        + '<p>Availability: ' + esc(p.availability_label || 'Not specified') + '</p>'
+        + '<p><a href="' + esc(p.url) + '">View ' + esc(p.name) + '’s profile</a></p>'
+        + '</article></li>';
+    });
+    html += '</ul>';
+    results.innerHTML = html;
+  }
+
+  function load() {
+    status.textContent = 'Loading…';
+    results.innerHTML = '<p>Loading…</p>';
+    var params = new URLSearchParams(new FormData(form));
+    fetch('/api/directory?' + params.toString(), {headers: {'Accept': 'application/json'}})
+      .then(function (resp) {
+        if (!resp.ok) { throw new Error('unavailable'); }
+        return resp.json();
+      })
+      .then(function (data) { render(data.profiles); })
+      .catch(function () {
+        status.textContent = 'We couldn’t load the directory — the data service is unavailable.';
+        results.innerHTML = '<p>We couldn’t load the directory — the data service is unavailable. '
+          + '<button type="button" id="retry">Try again</button></p>';
+        document.getElementById('retry').addEventListener('click', load);
+      });
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); load(); });
+  document.getElementById('q').addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(load, 300);
+  });
+  document.getElementById('skill').addEventListener('change', load);
+  document.getElementById('availability').addEventListener('change', load);
+})();
+</script>
+{% endblock %}

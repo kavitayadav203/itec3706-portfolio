@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Talent Directory{% endblock %} · Talent Directory</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <nav aria-label="Main">
+      <a class="brand" href="{{ url_for('directory') }}">Talent Directory</a>
+      <ul>
+        <li><a href="{{ url_for('directory') }}">Directory</a></li>
+        {% if current_owner %}
+        <li><a href="{{ url_for('owner_dashboard') }}">My profile ({{ current_owner.username }})</a></li>
+        <li><a href="{{ url_for('logout') }}">Sign out</a></li>
+        {% else %}
+        <li><a href="{{ url_for('login') }}">Owner sign in</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <ul class="flashes" role="status">
+        {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>Built by Kavita Yadav, student 5145667 · ITEC3706 F02 Software Engineering Project Management.</p>
+    <p>The people and projects listed here are sample records provided for this course.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+<p>Signed in as <strong>{{ owner.username }}</strong>. You manage the profile for <strong>{{ profile.name }}</strong>.</p>
+
+<article class="card">
+  <h2>{{ profile.name }}</h2>
+  <p>{{ profile.headline }}</p>
+  <p>Status: {% if profile.published %}Published — visible in the public directory.{% else %}Unpublished — hidden from the public directory.{% endif %}</p>
+  {% if draft %}
+  <p>You have a saved draft that isn't public yet. <a href="{{ url_for('preview', profile_id=profile.id) }}">Preview it</a>.</p>
+  {% endif %}
+  <p>
+    <a href="{{ url_for('edit_form', profile_id=profile.id) }}">Edit profile</a> ·
+    <a href="{{ url_for('preview', profile_id=profile.id) }}">Preview</a>
+  </p>
+  {% if profile.published %}
+  <form method="post" action="{{ url_for('unpublish', profile_id=profile.id) }}">
+    <button type="submit">Unpublish</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('publish', profile_id=profile.id) }}">
+    <button type="submit">Publish</button>
+  </form>
+  {% endif %}
+</article>
+
+<h2>Projects {{ profile.name }} contributes to</h2>
+{% if projects %}
+<ul>
+  {% for j in projects %}
+  <li><a href="{{ url_for('project_page', project_id=j.id) }}">{{ j.title }}</a> — {{ j.role }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No projects.</p>
+{% endif %}
+<p>Project records and contributor roles are fixed for this course and can't be edited here.</p>
+{% endblock %}
